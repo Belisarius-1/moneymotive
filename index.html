@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MoneyMotive</title>
+  <style>
+    :root{
+      --bg:#f7f7f7;
+      --card:#ffffff;
+      --muted:#6b6b6b;
+      --accent:#111111;
+      --shadow: 0 8px 24px rgba(17,17,17,0.08);
+      --glass: rgba(255,255,255,0.6);
+      font-synthesis: none;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:var(--bg) radial-gradient(circle at 50% 20%, rgba(255,255,255,0.3) 0%, transparent 70%);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+      color:var(--accent);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      box-sizing:border-box;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:900px;
+      display:flex;
+      gap:32px;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+    }
+
+    .card{
+      position:relative;
+      width:100%;
+      background:linear-gradient(180deg, var(--card), rgba(255,255,255,0.98));
+      border-radius:16px;
+      box-shadow:var(--shadow), 0 20px 40px rgba(17,17,17,0.04);
+      padding:28px;
+    }
+
+    .controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    .input-wrap{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:var(--glass);
+      padding:8px 12px;
+      border-radius:12px;
+      box-shadow: 0 6px 18px rgba(11,11,11,0.04) inset;
+    }
+
+    label{font-size:13px;color:var(--muted);}
+
+    input[type="number"]{
+      border:0;
+      outline:0;
+      background:transparent;
+      font-size:16px;
+      width:110px;
+      text-align:right;
+      color:var(--accent);
+      -moz-appearance:textfield;
+    }
+
+    .btn{
+      padding:10px 18px;
+      border-radius:12px;
+      border:0;
+      background:#fff;
+      box-shadow: 0 6px 18px rgba(11,11,11,0.06);
+      cursor:pointer;
+      font-size:15px;
+      transition:transform .14s ease, box-shadow .14s ease, opacity .14s ease;
+      color:var(--accent);
+    }
+
+    .btn:active{transform:translateY(1px);}
+    .btn.primary{
+      background:linear-gradient(180deg,#f8f8f8,#ffffff);
+      font-weight:600;
+    }
+
+    .btn.secondary{background:transparent;}
+
+    .display{
+      text-align:center;
+      padding:42px 24px;
+    }
+
+    .amount{
+      font-size:72px;
+      line-height:1;
+      font-weight:700;
+      letter-spacing:-1px;
+      transition:transform .18s cubic-bezier(.2,.9,.3,1), opacity .12s ease;
+    }
+
+    .amount.small{font-size:40px}
+
+    .meta{
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      margin-top:18px;
+      flex-wrap:wrap;
+    }
+    .focus-wrap{margin-bottom:6px}
+    .focus-wrap .euro{
+      position:absolute;
+      top:-18px;
+      font-size:14px;
+      opacity:0;
+      pointer-events:none;
+      animation:fall 2s ease-out forwards;
+    }
+    @keyframes fall{
+      0%{transform:translateY(0);opacity:0;}
+      80%{opacity:0.7;}
+      100%{transform:translateY(20px);opacity:0;}
+    }
+    
+    #focusRing{width:260px;height:260px}
+    .ring-track{stroke:rgba(0,0,0,0.06)}
+    .ring-progress{stroke-dasharray:301.59;stroke-dashoffset:301.59;transition:stroke-dashoffset .12s linear}
+    .ring-goal-achieved{filter:drop-shadow(0 0 12px rgba(76,175,80,0.3));animation:goalPulse 1200ms ease-in-out}
+    @keyframes goalPulse{0%{filter:drop-shadow(0 0 0 rgba(76,175,80,0))}50%{filter:drop-shadow(0 0 16px rgba(76,175,80,0.3))}100%{filter:drop-shadow(0 0 0 rgba(76,175,80,0))}}
+    
+    .focus-msg{opacity:0;margin-top:8px;font-size:13px;color:rgba(0,0,0,0.6);transition:opacity .25s ease;font-weight:600}
+    .goal-achieved-msg{opacity:0;margin-top:8px;font-size:13px;color:#2e7d32;transition:opacity .25s ease;font-weight:600}
+    .milestone-badge{background:linear-gradient(180deg,#fff,#fafafa);padding:8px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(11,11,11,0.06);font-weight:600;font-size:13px;color:var(--accent);position:absolute;right:-20px;top:50%;transform:translateY(-50%) translateX(100%);opacity:0;transition:opacity .25s ease,transform .25s ease;white-space:nowrap;}
+.milestone-badge.show{opacity:1;transform:translateY(-50%) translateX(0);} 
+.milestone-badge.hide{opacity:0;transform:translateY(-50%) translateX(20px);} 
+    .pulse-strong{transform:scale(1.06);transition:transform .22s cubic-bezier(.2,.9,.3,1);}
+    .level{font-size:11px;color:var(--muted);font-weight:400}
+    .progress-label{font-size:13px;color:var(--muted);font-weight:500;margin-top:6px}
+    .level-up{background:linear-gradient(180deg,#ffffff,#f8fff2);padding:8px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(76,175,80,0.08);font-weight:700;color:#2e7d32;transition:opacity .25s ease,transform .25s ease}
+
+    .stat{
+      background:transparent;
+      padding:6px 0;
+      border-radius:0;
+      min-width:0;
+      text-align:center;
+      box-shadow: none;
+    }
+
+    .stats-minimal{margin-top:12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;}
+    .stats-minimal .time-stat{font-size:16px;color:var(--accent);font-weight:500}
+    .stats-minimal .goal-stat{font-size:14px;color:var(--muted);font-weight:400}
+
+    .stat .value{font-size:18px;font-weight:600}
+    .stat .label{font-size:12px;color:var(--muted);margin-top:4px}
+
+    .session{
+      text-align:center;
+      margin-top:0px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* pulse when updated */
+    .pulse{transform:scale(1.01);}
+
+    @media (min-width:760px){
+      .wrap{flex-direction:column}
+    }
+
+    @media (max-width:420px){
+      .amount{font-size:42px}
+      .stat{min-width:140px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" style="max-width:760px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;">
+          <div style="font-size:18px;font-weight:700;">MoneyMotive</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:6px;">Track live earnings</div>
+        </div>
+        <div class="controls" style="margin-left:auto;">
+          <div class="input-wrap">
+            <label for="hourly">€/h</label>
+            <input id="hourly" type="number" min="0" step="0.01" placeholder="25.00" />
+          </div>
+          <button id="startBtn" class="btn primary">Start Work</button>
+          <button id="pauseBtn" class="btn secondary">Pause</button>
+        </div>
+      </div>
+
+      <div class="display">
+        <div class="focus-wrap" style="display:flex;align-items:center;flex-direction:column;">
+          <div style="position:relative;display:inline-block;"> 
+            <svg id="focusRing" width="150" height="150" viewBox="0 0 120 120" style="display:block">
+              <defs>
+                <linearGradient id="gGreen" x1="0%" x2="100%">
+                  <stop offset="0%" stop-color="#8BC34A" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="#4CAF50" stop-opacity="0.9" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="60" cy="60" r="48" stroke-width="6" fill="none" />
+              <circle class="ring-progress" cx="60" cy="60" r="48" stroke-width="6" fill="none" stroke-linecap="round" stroke="url(#gGreen)" transform="rotate(-90 60 60)" />
+            </svg>
+            <div id="amount" class="amount" style="position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);">€0.00</div>
+            <div id="progress" class="progress-label" style="position:absolute;left:50%;top:62%;transform:translateX(-50%);">0% of daily goal</div>
+            <div id="level" class="level" style="position:absolute;left:50%;top:75%;transform:translateX(-50%);">Level 1</div>
+            <div id="milestoneBadge" class="milestone-badge hide" style="position:absolute;right:-20px;top:50%;transform:translateY(-50%) translateX(100%);"></div>
+            <div id="levelUpMsg" class="level-up" style="position:absolute;left:50%;top:110%;transform:translateX(-50%);opacity:0">Level Up</div>
+          </div>
+          <div id="focusMsg" class="focus-msg" aria-live="polite">Focus Block Complete</div>
+          <div id="goalMsg" class="goal-achieved-msg" aria-live="polite">Daily Goal Achieved</div>
+        </div>
+
+        <div class="stats-minimal" aria-live="polite">
+          <div id="dailyGoal" class="goal-stat">Daily Goal: €0.00</div>
+          <div id="timeWorked" class="time-stat">Time worked today: 0h 0m</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const hourlyInput = document.getElementById('hourly');
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const amountEl = document.getElementById('amount');
+      const timeWorkedEl = document.getElementById('timeWorked');
+      const dailyGoalEl = document.getElementById('dailyGoal');
+      const progressEl = document.getElementById('progress');
+      const levelEl = document.getElementById('level');
+      let focusRingEl = null;
+
+      const fmt = new Intl.NumberFormat(undefined, {style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+      function fmtSmall(v, digits=4){
+        return new Intl.NumberFormat(undefined,{style:'currency',currency:'EUR',minimumFractionDigits:digits,maximumFractionDigits:digits}).format(v);
+      }
+
+      let hourlyRate = 0;
+      let eps = 0;
+      let total = 0;
+      let elapsed = 0;
+      let dailyGoal = 0;
+      let goalAchieved = false;
+      let running = false;
+      let timer = null;
+      let euroTimeout = null;
+
+      let ringProgressEl = null;
+      let ringCircumference = 0;
+      
+      const milestones = [1,5,10,25,50,100,250,500,1000];
+      const reachedMilestones = new Set();
+      let milestoneBadgeEl = null;
+      let levelUpEl = null;
+      let goalMsgEl = null;
+      const levels = [
+        {lvl:1,thr:0},
+        {lvl:2,thr:10},
+        {lvl:3,thr:50},
+        {lvl:4,thr:200},
+        {lvl:5,thr:500},
+        {lvl:6,thr:1000}
+      ];
+      let currentLevel = 1;
+
+      function updateRates(){
+        hourlyRate = parseFloat(hourlyInput.value) || 0;
+        eps = hourlyRate/3600;
+        dailyGoal = hourlyRate * 8;
+        if(dailyGoalEl){
+          dailyGoalEl.textContent = 'Daily Goal: ' + fmt.format(dailyGoal);
+        }
+        startBtn.disabled = running || !(hourlyRate > 0);
+        updateStats();
+      }
+
+      hourlyInput.addEventListener('input', ()=>{
+        updateRates();
+      });
+
+      function renderAmount(){
+        amountEl.textContent = fmt.format(total);
+        amountEl.classList.add('pulse');
+        clearTimeout(amountEl._t);
+        amountEl._t = setTimeout(()=> amountEl.classList.remove('pulse'), 180);
+      }
+
+      function fmtTime(sec){
+        const h = Math.floor(sec/3600);
+        const m = Math.floor((sec%3600)/60);
+        return h + 'h ' + m + 'm';
+      }
+
+
+
+      function updateStats(){
+        if(timeWorkedEl){
+          timeWorkedEl.textContent = 'Time worked today: ' + fmtTime(elapsed);
+        }
+        if(dailyGoalEl){
+          dailyGoalEl.textContent = 'Daily Goal: ' + fmt.format(dailyGoal);
+        }
+        if(progressEl && dailyGoal > 0){
+          let pct = Math.min(Math.floor((total / dailyGoal) * 100), 999);
+          if(total > 0 && pct === 0) pct = 1;
+          progressEl.textContent = pct + '% of daily goal';
+        }
+        if(levelEl){
+          levelEl.textContent = 'Level ' + currentLevel;
+        }
+      }
+
+      function createEuro(){
+        // append euro to the focus ring container so it falls into the circular area
+        const container = focusRingEl ? focusRingEl.parentElement : document.body;
+        const sym = document.createElement('span');
+        sym.className = 'euro';
+        sym.textContent = '\u20AC';
+        const width = container.clientWidth || 0;
+        const x = Math.random() * Math.max(width - 16, 0);
+        sym.style.left = x + 'px';
+        container.appendChild(sym);
+        sym.addEventListener('animationend', ()=> container.removeChild(sym));
+      }
+
+      function scheduleEuro(){
+        if(!running) return;
+        const delay = 6000 + Math.random()*4000;
+        euroTimeout = setTimeout(()=>{
+          if(running) createEuro();
+          scheduleEuro();
+        }, delay);
+      }
+
+      let lastTime = null;
+      function initFocusRing(){
+        focusRingEl = document.getElementById('focusRing');
+        ringProgressEl = focusRingEl.querySelector('.ring-progress');
+        const r = parseFloat(ringProgressEl.getAttribute('r')) || 48;
+        ringCircumference = 2 * Math.PI * r;
+        ringProgressEl.style.strokeDasharray = ringCircumference;
+        ringProgressEl.style.strokeDashoffset = ringCircumference;
+        
+        milestoneBadgeEl = document.getElementById('milestoneBadge');
+        levelUpEl = document.getElementById('levelUpMsg');
+        goalMsgEl = document.getElementById('goalMsg');
+        if(levelEl) levelEl.textContent = 'Level ' + currentLevel;
+        if(progressEl) progressEl.textContent = '0% of daily goal';
+      }
+
+      function updateRingProgress(){
+        if(!ringProgressEl || dailyGoal <= 0) return;
+        const pct = Math.min(total / dailyGoal, 1);
+        const offset = ringCircumference * (1 - pct);
+        ringProgressEl.style.strokeDashoffset = offset;
+      }
+
+      function checkGoalAchieved(){
+        if(dailyGoal > 0 && total >= dailyGoal && !goalAchieved){
+          goalAchieved = true;
+          focusRingEl.classList.add('ring-goal-achieved');
+          if(goalMsgEl){ goalMsgEl.style.opacity = 1; }
+          setTimeout(()=>{
+            if(goalMsgEl){ goalMsgEl.style.opacity = 0; }
+            focusRingEl.classList.remove('ring-goal-achieved');
+          }, 2000);
+        }
+      }
+
+      function showMilestone(value){
+        if(!milestoneBadgeEl) return;
+        milestoneBadgeEl.textContent = '+€' + value + ' milestone reached';
+        milestoneBadgeEl.classList.remove('hide');
+        milestoneBadgeEl.classList.add('show');
+        amountEl.classList.add('pulse-strong');
+        setTimeout(()=>{
+          milestoneBadgeEl.classList.remove('show');
+          milestoneBadgeEl.classList.add('hide');
+          amountEl.classList.remove('pulse-strong');
+        }, 2000);
+      }
+
+      function showLevelUp(newLevel){
+        if(levelEl) levelEl.textContent = 'Level ' + newLevel;
+        if(!levelUpEl) return;
+        levelUpEl.style.opacity = 1;
+        setTimeout(()=>{ levelUpEl.style.opacity = 0; }, 2000);
+      }
+
+      function tick(){
+        const now = Date.now();
+        if(lastTime === null) {
+          lastTime = now;
+          return;
+        }
+        const delta = (now - lastTime) / 1000;
+        lastTime = now;
+        total += eps * delta;
+        elapsed += delta;
+        renderAmount();
+        updateStats();
+        updateRingProgress();
+        checkGoalAchieved();
+        
+        for(const m of milestones){
+          if(total >= m && !reachedMilestones.has(m)){
+            reachedMilestones.add(m);
+            showMilestone(m);
+          }
+        }
+        
+        let newLevel = currentLevel;
+        for(let i=levels.length-1;i>=0;i--){
+          if(total >= levels[i].thr){ newLevel = levels[i].lvl; break; }
+        }
+        if(newLevel > currentLevel){ currentLevel = newLevel; showLevelUp(newLevel); }
+      }
+
+      startBtn.addEventListener('click', ()=>{
+        if(running) return;
+        updateRates();
+        if(!(hourlyRate > 0)) return;
+        running = true;
+        startBtn.disabled = true;
+        pauseBtn.disabled = false;
+        lastTime = null;
+        tick();
+        timer = setInterval(tick, 100);
+        createEuro();
+        scheduleEuro();
+      });
+
+      pauseBtn.addEventListener('click', ()=>{
+        if(!running) return;
+        running = false;
+        startBtn.disabled = false;
+        pauseBtn.disabled = true;
+        clearInterval(timer);
+        timer = null;
+        clearTimeout(euroTimeout);
+      });
+
+      pauseBtn.disabled = true;
+      hourlyInput.value = '';
+      renderAmount();
+      updateRates();
+      initFocusRing();
+
+      // allow pressing Enter in input to start
+      hourlyInput.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter') startBtn.click();
+      });
+
+      // keep totals if page hidden — use visibility to keep accuracy
+      let last = performance.now();
+      function rafLoop(now){
+        // nothing heavy — but keep last for future improvements
+        last = now;
+        requestAnimationFrame(rafLoop);
+      }
+      requestAnimationFrame(rafLoop);
+    })();
+  </script>
+</body>
+</html>
